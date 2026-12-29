@@ -3,8 +3,7 @@ import sys
 
 
 def get_project_root() -> Path:
-    """Resolve project root for local dev, PyInstaller, and Docker."""
-    # Frozen (PyInstaller): data next to exe, or _MEIPASS for bundled assets
+    """Resolve writable app root (next to PROVPN.exe when frozen, repo root in dev)."""
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
 
@@ -12,6 +11,24 @@ def get_project_root() -> Path:
     if (here.parent / "docker").exists():
         return here.parent
     return here
+
+
+def get_resource_root() -> Path:
+    """Resolve read-only bundled assets root (_MEIPASS for PyInstaller --onefile)."""
+    if getattr(sys, "frozen", False):
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            return Path(meipass)
+        return Path(sys.executable).resolve().parent
+    return get_project_root()
+
+
+def get_docker_context_dir() -> Path:
+    """Locate docker/vpn-proxy context (prefers local override, falls back to bundled)."""
+    local_dir = get_project_root() / "docker" / "vpn-proxy"
+    if (local_dir / "Dockerfile").is_file():
+        return local_dir
+    return get_resource_root() / "docker" / "vpn-proxy"
 
 
 def get_bundle_dir() -> Path:

@@ -27,13 +27,24 @@ FLAG_CODE = {
     "en": "gb",
 }
 
-_FLAGS_DIR = Path(__file__).resolve().parent / "assets" / "flags"
+from app.paths import get_project_root, get_resource_root
+
+_BUNDLED_FLAGS_DIR = get_resource_root() / "desktop" / "assets" / "flags"
+_CACHE_FLAGS_DIR = get_project_root() / "data" / "flags"
 _flag_cache: dict[str, QIcon] = {}
 
 
 def _flags_dir() -> Path:
-    _FLAGS_DIR.mkdir(parents=True, exist_ok=True)
-    return _FLAGS_DIR
+    _CACHE_FLAGS_DIR.mkdir(parents=True, exist_ok=True)
+    return _CACHE_FLAGS_DIR
+
+
+def _existing_flag_path(cc: str) -> Path | None:
+    for d in (_BUNDLED_FLAGS_DIR, _CACHE_FLAGS_DIR):
+        p = d / f"{cc}.png"
+        if p.is_file() and p.stat().st_size > 50:
+            return p
+    return None
 
 
 def normalize_flag_cc(country_code: str) -> str:
@@ -261,9 +272,10 @@ def _fallback_flag_pixmap(cc: str, size: int = 22) -> QPixmap:
 
 
 def _download_flag(cc: str) -> Path | None:
+    existing = _existing_flag_path(cc)
+    if existing:
+        return existing
     dest = _flags_dir() / f"{cc}.png"
-    if dest.is_file() and dest.stat().st_size > 50:
-        return dest
     url = f"https://flagcdn.com/w40/{cc}.png"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "PROVPN/2.0"})
@@ -320,8 +332,7 @@ def ensure_flags_cached(country_codes: list[str], workers: int = 12) -> None:
         cc = normalize_flag_cc(code)
         if not cc:
             continue
-        dest = _flags_dir() / f"{cc}.png"
-        if not dest.is_file() or dest.stat().st_size < 50:
+        if _existing_flag_path(cc) is None:
             need.append(cc)
     if not need:
         return

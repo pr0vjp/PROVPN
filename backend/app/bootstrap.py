@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.paths import get_bundle_dir, get_project_root
+from app.paths import get_bundle_dir, get_docker_context_dir, get_project_root
 
 
 DOCKER_DESKTOP_EXE = Path(r"C:\Program Files\Docker\Docker\Docker Desktop.exe")
@@ -513,7 +513,7 @@ def build_docker_image(image: str = "provpn-proxy:latest", log_cb=None) -> tuple
     docker = _which_docker()
     if not docker:
         return False, "Không tìm thấy docker CLI"
-    dockerfile_dir = get_project_root() / "docker" / "vpn-proxy"
+    dockerfile_dir = get_docker_context_dir()
     if not (dockerfile_dir / "Dockerfile").is_file():
         return False, f"Không tìm thấy Dockerfile tại {dockerfile_dir}"
     try:

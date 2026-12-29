@@ -131,6 +131,17 @@ Khi PROVPN đang chạy, Local API tự động khởi chạy tại `http://127.
 
 ---
 
+## Tải bản `.exe` hoặc tự build Windows Executable
+
+- **Tải trực tiếp**: Vào mục **[Releases](https://github.com/pr0vjp/PROVPN/releases)** để tải `PROVPN.exe` (chạy độc lập, không cần cài Python).
+- **Tự build từ mã nguồn**: Chạy lệnh sau tại thư mục gốc dự án để tạo `dist\PROVPN.exe`:
+
+```bat
+build_exe.bat
+```
+
+---
+
 ## Kiểm thử (Tests)
 
 ```bat

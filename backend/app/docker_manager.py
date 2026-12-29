@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models import ProxyPool, ProxyStatus, VpnConfig
-from app.paths import get_project_root
+from app.paths import get_docker_context_dir, get_project_root
 from app.vpn_credentials import (
     provider_label,
     provider_soft_limit,
@@ -70,7 +70,7 @@ class DockerManager:
                 pass
 
         # Tự build từ Dockerfile trong docker/vpn-proxy/
-        dockerfile_path = get_project_root() / "docker" / "vpn-proxy"
+        dockerfile_path = get_docker_context_dir()
         if not dockerfile_path.is_dir():
             raise RuntimeError(
                 f"Thiếu Docker image {settings.docker_image} và không tìm thấy thư mục docker/vpn-proxy/."
