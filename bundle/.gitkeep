@@ -1,0 +1,2 @@
+# Thư mục tùy chọn chứa file image .tar nạp offline (không commit file .tar lên Git).
+# PROVPN có thể tự build image trực tiếp từ docker/vpn-proxy/Dockerfile.
